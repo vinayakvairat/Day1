@@ -1,0 +1,87 @@
+// Create database
+use CustomerInfo
+
+// Create collection
+db.createCollection('customer')
+
+// Insert customer information
+db.customer.insertMany([
+  { "custID": "A123", "Amount": 500, "status": "A" },
+  { "custID": "A123", "Amount": 250, "status": "A" },
+  { "custID": "B212", "Amount": 200, "status": "A" },
+  { "custID": "A123", "Amount": 300, "status": "D" }
+])
+
+// Find customer information
+db.customer.find()
+
+// PART A
+
+// a) Total amount of each customer
+db.customer.aggregate([
+  { $group: { _id: "$custID", totalAmount: { $sum: "$Amount" } } }
+])
+
+// b) Total amount of each customer whose status is A
+db.customer.aggregate([
+  { $match: { status: "A" } },
+  { $group: { _id: "$custID", totalAmount: { $sum: "$Amount" } } }
+])
+
+// c) Minimum total amount of each customer whose status is A
+db.customer.aggregate([
+  { $match: { status: "A" } },
+  { $group: { _id: "$custID", minAmount: { $min: "$Amount" } } }
+])
+
+// d) Maximum total amount of each customer whose status is A
+db.customer.aggregate([
+  { $match: { status: "A" } },
+  { $group: { _id: "$custID", maxAmount: { $max: "$Amount" } } }
+])
+
+// e) Average total amount of each customer whose status is A
+db.customer.aggregate([
+  { $match: { status: "A" } },
+  { $group: { _id: "$custID", avgAmount: { $avg: "$Amount" } } }
+])
+
+// PART B
+
+// 1. Simple Index
+db.customer.createIndex({ custID: 1 })
+db.customer.getIndexes()
+db.customer.dropIndex('custID_1')
+
+// 2. Compound Index
+db.customer.createIndex({ custID: 1, status: 1 })
+db.customer.getIndexes()
+db.customer.dropIndex('custID_1_status_1')
+
+// 3. Text Index
+db.customer.createIndex({ remarks: "text" })
+db.customer.getIndexes()
+db.customer.dropIndex('remarks_text')
+
+// 4. Multikey Index
+db.customer.createIndex({ orders: 1 })
+db.customer.getIndexes()
+db.customer.dropIndex('orders_1')
+
+// 5. Geo-Spatial Index
+db.customer.createIndex({ location: "2dsphere" })
+db.customer.getIndexes()
+db.customer.dropIndex('location_2dsphere')
+
+// 6. Hashed Index
+db.customer.createIndex({ custID: "hashed" })
+db.customer.getIndexes()
+db.customer.dropIndex('custID_hashed')
+
+// 7. Embedded Field Index
+db.customer.updateMany({}, {
+  $set: { address: { city: "Pune", state: "Maharashtra", pincode: 411001 } }
+})
+db.customer.createIndex({ "address.city": 1 })
+db.customer.getIndexes()
+db.customer.dropIndex('address_city_1')

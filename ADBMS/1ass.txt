@@ -1,0 +1,79 @@
+-- Use company database
+use company;
+
+-- Insert 10 employee documents
+db.employee.insertMany([
+  { eid: 1, ename: "Amit", designation: "Analyst", hiredate: ISODate("2015-07-10"), salary: 18000, hobbies: ["reading", "painting", "traveling"], department: "Sales" },
+  { eid: 2, ename: "Rohit", designation: "Manager", hiredate: ISODate("2014-05-22"), salary: 25000, hobbies: ["cricket", "music", "reading"], department: "HR" },
+  { eid: 3, ename: "Sneha", designation: "Salesman", hiredate: ISODate("2015-10-15"), salary: 12000, hobbies: ["painting", "reading", "writing"], department: "Sales" },
+  { eid: 4, ename: "Anita", designation: "Clerk", hiredate: ISODate("2016-03-05"), salary: 9000, hobbies: ["reading", "gardening", "painting"], department: "Accounts" },
+  { eid: 5, ename: "Suresh", designation: "Production Engineer", hiredate: ISODate("2015-12-20"), salary: 15000, hobbies: ["reading", "painting"], department: "Production" },
+  { eid: 6, ename: "Manish", designation: "Analyst", hiredate: ISODate("2015-09-25"), salary: 16000, hobbies: ["gaming", "reading", "music"], department: "Development" },
+  { eid: 7, ename: "Kiran", designation: "Manager", hiredate: ISODate("2017-02-12"), salary: 22000, hobbies: ["painting", "traveling"], department: "Sales" },
+  { eid: 8, ename: "Ashish", designation: "Salesman", hiredate: ISODate("2015-11-30"), salary: 9500, hobbies: ["reading", "painting", "cycling"], department: "Sales" },
+  { eid: 9, ename: "Ramesh", designation: "Clerk", hiredate: ISODate("2014-08-10"), salary: 8000, hobbies: ["music", "reading"], department: "HR" },
+  { eid: 10, ename: "Asha", designation: "Developer", hiredate: ISODate("2015-07-01"), salary: 17000, hobbies: ["reading", "painting", "dancing"], department: "Development" }
+]);
+
+-- a) List the names of analysts and salesmen
+db.employee.find({ designation: { $in: ["Analyst", "Salesman"] } }, { ename: 1, _id: 0 });
+
+-- b) List the eid, ename and salary
+db.employee.find({}, { eid: 1, ename: 1, salary: 1, _id: 0 });
+
+-- c) List names of employees who are not managers
+db.employee.find({ designation: { $ne: "Manager" } }, { ename: 1, _id: 0 });
+
+-- d) List names of employees whose employee numbers are 1,3,7,9
+db.employee.find({ eid: { $in: [1, 3, 7, 9] } }, { ename: 1, _id: 0 });
+
+-- e) List names of employees having reading as second hobby
+db.employee.find({ "hobbies.1": "reading" }, { ename: 1, _id: 0 });
+
+-- f) List employee names joined between 30 June and 31 Dec 2015
+db.employee.find({ hiredate: { $gte: ISODate("2015-06-30"), $lte: ISODate("2015-12-31") } }, { ename: 1, _id: 0 });
+
+-- g) List different designations in company
+db.employee.distinct("designation");
+
+-- h) List eid, ename, salary of employees whose salary < 10000
+db.employee.find({ salary: { $lt: 10000 } }, { eid: 1, ename: 1, salary: 1, _id: 0 });
+
+-- i) List name and designation of employees working in Production department
+db.employee.find({ department: "Production" }, { ename: 1, designation: 1, _id: 0 });
+
+-- j) List all employees whose name starts with "A"
+db.employee.find({ ename: { $regex: /^A/i } }, { ename: 1, _id: 0 });
+
+-- k) List all employees whose name contains "sh"
+db.employee.find({ ename: { $regex: /sh/i } }, { ename: 1, _id: 0 });
+
+-- l) List all employees whose names either start or end with “S”
+db.employee.find({ $or: [ { ename: { $regex: /^S/i } }, { ename: { $regex: /S$/i } } ] }, { ename: 1, _id: 0 });
+
+-- m) List names of employees whose department is not HR
+db.employee.find({ department: { $ne: "HR" } }, { ename: 1, _id: 0 });
+
+-- n) List number of employees working in Sales department
+db.employee.countDocuments({ department: "Sales" });
+
+-- o) List number of designations available in employee collection
+db.employee.distinct("designation").length;
+
+-- p) List eid, ename, salary of employees whose salary is between 10000 and 20000
+db.employee.find({ salary: { $gte: 10000, $lte: 20000 } }, { eid: 1, ename: 1, salary: 1, _id: 0 });
+
+-- q) List eid, ename of employees whose salary >= 15000
+db.employee.find({ salary: { $gte: 15000 } }, { eid: 1, ename: 1, _id: 0 });
+
+-- r) List details of employees whose department is Sales and salary is 10000
+db.employee.find({ department: "Sales", salary: 10000 });
+
+-- s) List names of employees having reading and painting hobbies
+db.employee.find({ hobbies: { $all: ["reading", "painting"] } }, { ename: 1, _id: 0 });
+
+-- t) List first hobby of all employees
+db.employee.find({}, { ename: 1, "hobbies.0": 1, _id: 0 });
+
+-- u) List names of employees having three different hobbies
+db.employee.find({ "hobbies.2": { $exists: true }, "hobbies.3": { $exists: false } }, { ename: 1, _id: 0 });

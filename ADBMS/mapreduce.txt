@@ -1,0 +1,39 @@
+// Create database StudentInfo
+use StudentInfo
+
+// Create collection students
+db.createCollection('students')
+
+// Insert information of students (name, subject, marks)
+db.students.insertMany([
+  { "name": "Midhu", "subject": "science", "marks": 68 },
+  { "name": "Midhu", "subject": "maths", "marks": 98 },
+  { "name": "Midhu", "subject": "sports", "marks": 77 },
+  { "name": "Akhil", "subject": "science", "marks": 67 },
+  { "name": "Akhil", "subject": "maths", "marks": 87 },
+  { "name": "Akhil", "subject": "sports", "marks": 89 },
+  { "name": "Anish", "subject": "science", "marks": 67 },
+  { "name": "Anish", "subject": "maths", "marks": 78 },
+  { "name": "Anish", "subject": "sports", "marks": 90 }
+])
+
+// Find student information
+db.students.find()
+
+// 1) To find average marks for each student
+var mapAvg = function () { emit(this.name, this.marks); }
+
+var reduceAvg = function (key, values) { return Array.sum(values) / values.length; }
+
+db.students.mapReduce(mapAvg, reduceAvg, { out: "average_marks" })
+
+db.average_marks.find()
+
+// 2) To find total marks for each student
+var mapTotal = function () { emit(this.name, this.marks); }
+
+var reduceTotal = function (key, values) { return Array.sum(values); }
+
+db.students.mapReduce(mapTotal, reduceTotal, { out: "total_marks" })
+
+db.total_marks.find()
